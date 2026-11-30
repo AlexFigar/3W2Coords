@@ -24,6 +24,10 @@ The compiled binary will be at: `target/release/3W2Coords`
 # Coordinates to what3words (reverse lookup)
 ./3W2Coords "48.858358,2.294473" --reverse
 
+# A single coordinate pair is auto-detected, so --reverse is optional for it;
+# it is required when a file contains coordinates instead of what3words addresses
+./3W2Coords "48.858358,2.294473"
+
 # File with multiple locations
 ./3W2Coords test.txt
 
@@ -44,6 +48,9 @@ The compiled binary will be at: `target/release/3W2Coords`
 -h, --help         Print help
 -V, --version      Print version
 ```
+
+Failed lookups are reported on stderr (never mixed into stdout/file output),
+and the tool exits with code 1 if any lookup failed.
 
 ## Output Format
 
@@ -68,4 +75,4 @@ No API key required.
 
 ## License
 
-Released under the MIT License. See [LICENSE](LICENSE).
+Released under the MIT License. See [LICENSE.md](LICENSE.md).
