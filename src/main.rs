@@ -189,15 +189,17 @@ fn main() {
     // Process each item
     for item in items {
         if is_reverse || cli.reverse {
-            // Reverse lookup: coordinates -> what3words
-            let coords = parse_coordinates(&item)
-                .unwrap_or_else(|| parse_coordinates(&cli.input).unwrap_or((0.0, 0.0)));
-            let (lat, lng) = coords;
-            match reverse_lookup(&client, lat, lng) {
-                Ok(words) => {
-                    results.push((format_output(&words, lat, lng, &cli.format), String::new()))
-                }
-                Err(e) => results.push((e, format!("Error: {},{}", lat, lng))),
+            // Reverse lookup: coordinates -> what3words.
+            // Every item must be a lat,lng pair: an unparsable item is reported as an
+            // error instead of silently falling back to the CLI input or (0, 0).
+            match parse_coordinates(&item) {
+                Some((lat, lng)) => match reverse_lookup(&client, lat, lng) {
+                    Ok(words) => {
+                        results.push((format_output(&words, lat, lng, &cli.format), String::new()))
+                    }
+                    Err(e) => results.push((e, format!("Error: {},{}", lat, lng))),
+                },
+                None => results.push((format!("Invalid coordinates: {}", item), item.clone())),
             }
         } else {
             // Forward lookup: what3words -> coordinates
@@ -243,5 +245,33 @@ fn main() {
         println!("Output written to {}", output_path);
     } else {
         println!("{}", output);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::parse_coordinates;
+
+    #[test]
+    fn parses_positive_and_negative_coordinates() {
+        assert_eq!(
+            parse_coordinates("48.858358,2.294473"),
+            Some((48.858358, 2.294473))
+        );
+        assert_eq!(
+            parse_coordinates("-35.018017,138.656941"),
+            Some((-35.018017, 138.656941))
+        );
+        assert_eq!(parse_coordinates(" 51.5 , -0.12 "), Some((51.5, -0.12)));
+    }
+
+    #[test]
+    fn rejects_input_that_is_not_a_coordinate_pair() {
+        // Reverse mode reports these as errors instead of falling back to (0, 0)
+        assert_eq!(parse_coordinates("prices.slippery.traps"), None);
+        assert_eq!(parse_coordinates("test-words.txt"), None);
+        assert_eq!(parse_coordinates("51.5"), None);
+        assert_eq!(parse_coordinates("lat,lng"), None);
+        assert_eq!(parse_coordinates("51.5,-0.12,extra"), None);
     }
 }
