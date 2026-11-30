@@ -11,6 +11,7 @@ use std::path::Path;
 #[command(author, version, about, long_about = None)]
 struct Cli {
     /// Input: a file path, single what3words address, or coordinates (lat,lng)
+    #[arg(allow_hyphen_values = true)]
     input: String,
 
     /// Output file path (optional - defaults to stdout)

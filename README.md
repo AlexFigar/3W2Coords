@@ -65,3 +65,7 @@ Uses the free what3words API:
 - Reverse: `https://mapapi.what3words.com/api/convert-to-3wa`
 
 No API key required.
+
+## License
+
+Released under the MIT License. See [LICENSE](LICENSE).
